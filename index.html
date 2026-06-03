@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Weather Bot - Налаштування</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+        }
+
+        h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            padding-left: 12px;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        input[type="text"], input[type="time"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus, input[type="time"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .radio-group label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .radio-group label:hover {
+            background: #e0e0e0;
+        }
+
+        #search-results {
+            margin-top: 10px;
+        }
+
+        .location-item {
+            padding: 12px;
+            background: #f5f5f5;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .location-item:hover {
+            background: #e0e0e0;
+        }
+
+        .save-button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .save-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .save-button:active {
+            transform: translateY(0);
+        }
+
+        #status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+
+        #status.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        #status.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .lang-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .lang-btn {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #667eea;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .lang-btn.active {
+            background: #667eea;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="lang-selector">
+            <button class="lang-btn active" onclick="setLanguage('uk')">🇺🇦 Українська</button>
+            <button class="lang-btn" onclick="setLanguage('en')">🇬🇧 English</button>
+        </div>
+        
+        <h1 id="title">⚙️ Налаштування погоди</h1>
+        
+        <div class="section">
+            <h2 id="location-title">📍 Локація</h2>
+            <input type="text" id="location-search" placeholder="Пошук міста, села, області...">
+            <div id="search-results"></div>
+        </div>
+        
+        <div class="section">
+            <h2 id="notification-title">🔔 Тип сповіщень</h2>
+            <div class="radio-group">
+                <label>
+                    <input type="radio" name="notification-type" value="change">
+                    <span id="change-label">При зміні погоди</span>
+                </label>
+                <label>
+                    <input type="radio" name="notification-type" value="time">
+                    <span id="time-label">За розкладом</span>
+                </label>
+            </div>
+        </div>
+        
+        <div class="section" id="time-section" style="display: none;">
+            <h2 id="time-title">⏰ Час сповіщення</h2>
+            <input type="time" id="notification-time" value="08:00">
+        </div>
+        
+        <div class="section">
+            <h2 id="alerts-title">⚠️ Додаткові сповіщення</h2>
+            <label>
+                <input type="checkbox" id="wind-alerts">
+                <span id="wind-label">💨 Сильний вітер (>15 м/с)</span>
+            </label>
+            <label>
+                <input type="checkbox" id="temp-alerts">
+                <span id="temp-label">🌡️ Різка зміна температури (>5°C)</span>
+            </label>
+            <label>
+                <input type="checkbox" id="rain-alerts">
+                <span id="rain-label">☔ Дощ/Сніг</span>
+            </label>
+        </div>
+        
+        <button id="save-btn" class="save-button">💾 Зберегти налаштування</button>
+        <div id="status"></div>
+    </div>
+    
+    <script>
+        let selectedLocation = null;
+        let currentLang = 'uk';
+        
+        const translations = {
+            uk: {
+                title: '⚙️ Налаштування погоди',
+                location: '📍 Локація',
+                notification: '🔔 Тип сповіщень',
+                on_change: 'При зміні погоди',
+                on_time: 'За розкладом',
+                time: '⏰ Час сповіщення',
+                alerts: '⚠️ Додаткові сповіщення',
+                wind: '💨 Сильний вітер (>15 м/с)',
+                temp: '🌡️ Різка зміна температури (>5°C)',
+                rain: '☔ Дощ/Сніг',
+                save: '💾 Зберегти налаштування',
+                location_placeholder: 'Пошук міста, села, області...',
+                no_location: '❌ Виберіть локацію!',
+                saved: '✅ Налаштування збережено!'
+            },
+            en: {
+                title: '⚙️ Weather Settings',
+                location: '📍 Location',
+                notification: '🔔 Notification Type',
+                on_change: 'On weather change',
+                on_time: 'By schedule',
+                time: '⏰ Notification Time',
+                alerts: '⚠️ Additional Alerts',
+                wind: '💨 Strong wind (>15 m/s)',
+                temp: '🌡️ Sharp temperature change (>5°C)',
+                rain: '☔ Rain/Snow',
+                save: '💾 Save Settings',
+                location_placeholder: 'Search city, village, region...',
+                no_location: '❌ Select a location!',
+                saved: '✅ Settings saved!'
+            }
+        };
+        
+        function updateLanguage() {
+            const t = translations[currentLang];
+            document.getElementById('title').textContent = t.title;
+            document.getElementById('location-title').textContent = t.location;
+            document.getElementById('notification-title').textContent = t.notification;
+            document.getElementById('change-label').textContent = t.on_change;
+            document.getElementById('time-label').textContent = t.on_time;
+            document.getElementById('time-title').textContent = t.time;
+            document.getElementById('alerts-title').textContent = t.alerts;
+            document.getElementById('wind-label').textContent = t.wind;
+            document.getElementById('temp-label').textContent = t.temp;
+            document.getElementById('rain-label').textContent = t.rain;
+            document.getElementById('save-btn').textContent = t.save;
+            document.getElementById('location-search').placeholder = t.location_placeholder;
+        }
+        
+        function setLanguage(lang) {
+            currentLang = lang;
+            updateLanguage();
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            updateLanguage();
+            
+            const notificationRadios = document.querySelectorAll('input[name="notification-type"]');
+            notificationRadios.forEach(radio => {
+                radio.addEventListener('change', function() {
+                    const timeSection = document.getElementById('time-section');
+                    timeSection.style.display = this.value === 'time' ? 'block' : 'none';
+                });
+            });
+            
+            const searchInput = document.getElementById('location-search');
+            let searchTimeout;
+            
+            searchInput.addEventListener('input', function() {
+                clearTimeout(searchTimeout);
+                const query = this.value.trim();
+                if (query.length < 2) return;
+                searchTimeout = setTimeout(() => searchLocation(query), 500);
+            });
+            
+            document.getElementById('save-btn').addEventListener('click', saveSettings);
+        });
+        
+        async function searchLocation(query) {
+            try {
+                const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=5&language=${currentLang}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const resultsDiv = document.getElementById('search-results');
+                resultsDiv.innerHTML = '';
+                
+                if (data.results) {
+                    data.results.forEach(location => {
+                        const nameParts = [location.name];
+                        if (location.admin1) nameParts.push(location.admin1);
+                        if (location.country) nameParts.push(location.country);
+                        const locationName = nameParts.join(', ');
+                        
+                        const div = document.createElement('div');
+                        div.className = 'location-item';
+                        div.textContent = locationName;
+                        div.onclick = () => selectLocation(location, locationName);
+                        resultsDiv.appendChild(div);
+                    });
+                }
+            } catch (error) {
+                console.error('Error searching location:', error);
+            }
+        }
+        
+        function selectLocation(location, name) {
+            selectedLocation = {
+                lat: location.latitude,
+                lon: location.longitude,
+                name: name
+            };
+            
+            document.getElementById('location-search').value = name;
+            document.getElementById('search-results').innerHTML = '';
+            
+            showStatus(translations[currentLang].saved, 'success');
+            setTimeout(() => showStatus('', 'none'), 2000);
+        }
+        
+        function saveSettings() {
+            const notificationType = document.querySelector('input[name="notification-type"]:checked')?.value || 'time';
+            const notificationTime = document.getElementById('notification-time').value;
+            const windAlerts = document.getElementById('wind-alerts').checked;
+            const tempAlerts = document.getElementById('temp-alerts').checked;
+            const rainAlerts = document.getElementById('rain-alerts').checked;
+            
+            if (!selectedLocation) {
+                showStatus(translations[currentLang].no_location, 'error');
+                return;
+            }
+            
+            const settings = {
+                location: selectedLocation.name,
+                location_lat: selectedLocation.lat,
+                location_lon: selectedLocation.lon,
+                notification_type: notificationType,
+                notification_time: notificationTime,
+                language: currentLang,
+                wind_alerts: windAlerts,
+                temp_alerts: tempAlerts,
+                rain_alerts: rainAlerts
+            };
+            
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.sendData(JSON.stringify(settings));
+                window.Telegram.WebApp.close();
+            } else {
+                console.log('Settings saved:', settings);
+                showStatus(translations[currentLang].saved, 'success');
+            }
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.textContent = message;
+            statusDiv.className = type;
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    statusDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        if (window.Telegram && window.Telegram.WebApp) {
+            const webApp = window.Telegram.WebApp;
+            webApp.ready();
+            webApp.expand();
+        }
+    </script>
+</body>
+</html>
